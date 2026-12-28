@@ -1,0 +1,1 @@
+SELECT COUNT_BIG(*) AS PaymentRows FROM DW.FactPayments; SELECT TOP (3) RunID,RunStatus,SourceRows,AcceptedRows,RejectedRows FROM Audit.ETLRun ORDER BY RunID DESC;

@@ -1,0 +1,68 @@
+/* Create the Date table first (Modeling > New table), mark it as Date table,
+   and relate Date[Date] 1:* to FactOrderItems[PurchaseDate], FactOrders[PurchaseDate], and FactPayments[PurchaseDate]. */
+Date =
+VAR DateList =
+    UNION(
+        SELECTCOLUMNS(FactOrders, "TxnDate", FactOrders[PurchaseDate]),
+        SELECTCOLUMNS(FactOrderItems, "TxnDate", FactOrderItems[PurchaseDate]),
+        SELECTCOLUMNS(FactPayments, "TxnDate", FactPayments[PurchaseDate])
+    )
+VAR MinDate = MINX(DateList, [TxnDate])
+VAR MaxDate = MAXX(DateList, [TxnDate])
+RETURN
+ADDCOLUMNS(
+    CALENDAR(MinDate, MaxDate),
+    "Year", YEAR([Date]),
+    "Month Number", MONTH([Date]),
+    "Month", FORMAT([Date], "MMM"),
+    "Year Month", FORMAT([Date], "YYYY-MM"),
+    "Quarter", "Q" & FORMAT([Date], "Q")
+)
+/* Measures. Use FactOrders for order-level KPIs and FactOrderItems for line KPIs. */
+Order Count = DISTINCTCOUNT(FactOrders[order_id])
+Delivered Orders = CALCULATE([Order Count], FactOrders[OrderStatus] = "delivered")
+Canceled Orders = CALCULATE([Order Count], FactOrders[OrderStatus] = "canceled")
+Cancellation Rate = DIVIDE([Canceled Orders], [Order Count], 0)
+Item Sales = SUM(FactOrderItems[NetLineAmount])
+Freight Sales = SUM(FactOrderItems[FreightValue])
+Gross Sales = [Item Sales] + [Freight Sales]
+Freight Share of Gross Sales = DIVIDE([Freight Sales], [Gross Sales], 0)
+Average Order Value = DIVIDE([Gross Sales], [Order Count], 0)
+Average Items per Order = DIVIDE(COUNTROWS(FactOrderItems), DISTINCTCOUNT(FactOrderItems[order_id]), 0)
+Average Delivery Days = CALCULATE(AVERAGE(FactOrders[DeliveryDays]), FactOrders[OrderStatus] = "delivered", FactOrders[DeliveryDays] >= 0)
+Late Orders = CALCULATE([Order Count], FactOrders[OrderStatus] = "delivered", FactOrders[LateDays] > 0)
+Late Delivery Rate = DIVIDE([Late Orders], [Delivered Orders], 0)
+Average Review Score = AVERAGE(FactOrders[ReviewScore])
+Payment Amount = SUM(FactPayments[payment_value])
+Payment Transactions = COUNTROWS(FactPayments)
+Average Installments = AVERAGE(FactPayments[payment_installments])
+Sales Previous Month = CALCULATE([Gross Sales], DATEADD('Date'[Date], -1, MONTH))
+Sales MoM Change % = DIVIDE([Gross Sales] - [Sales Previous Month], [Sales Previous Month])
+Sales YTD = TOTALYTD([Gross Sales], 'Date'[Date])
+Sales Share % = DIVIDE([Gross Sales], CALCULATE([Gross Sales], REMOVEFILTERS(DimProduct[category_en])))
+/* The recovered PBIX names this imported query "DW DimSeller". */
+Seller Rank by Sales = RANKX(ALL('DW DimSeller'[seller_id]), [Gross Sales], , DESC, DENSE)
+Sales Scenario (discount) = [Gross Sales] * (1 - SELECTEDVALUE('Discount Scenario'[Value], 0))
+Scenario Difference = [Sales Scenario (discount)] - [Gross Sales]
+
+/* Calculated columns on FactOrders (create in Power BI if not already built in SQL). */
+Delivery Days =
+IF(NOT ISBLANK(FactOrders[DeliveredDate]), DATEDIFF(FactOrders[PurchaseDate], FactOrders[DeliveredDate], DAY))
+
+Delivery Status =
+SWITCH(TRUE(), ISBLANK(FactOrders[DeliveredDate]), "Not delivered", FactOrders[LateDays] > 0, "Late", "On time")
+
+/* What-if table: Modeling > New table. Use the generated [Value] in a slicer. */
+Discount Scenario = GENERATESERIES(0, 0.20, 0.01)
+
+
+Delivery Time Band =
+SWITCH(
+    TRUE(),
+    ISBLANK(FactOrders[DeliveryDays]), "Pending",
+    FactOrders[DeliveryDays] <= 7, "0-7 days",
+    FactOrders[DeliveryDays] <= 14, "8-14 days",
+    "15+ days"
+)
+
+

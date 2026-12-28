@@ -1,0 +1,46 @@
+file|column|description|nulls
+olist_orders_dataset.csv|order_id|Order identifier; key that links orders, items, payments and reviews|0
+olist_orders_dataset.csv|customer_id|Customer of the order; links to the customers file|0
+olist_orders_dataset.csv|order_status|Order status (delivered, shipped, canceled, ...)|0
+olist_orders_dataset.csv|order_purchase_timestamp|Date and time the order was placed|0
+olist_orders_dataset.csv|order_approved_at|Date and time the payment was approved|160
+olist_orders_dataset.csv|order_delivered_carrier_date|Date the order was handed to the carrier|1,783
+olist_orders_dataset.csv|order_delivered_customer_date|Date the order reached the customer|2,965
+olist_orders_dataset.csv|order_estimated_delivery_date|Delivery date promised to the customer|0
+olist_order_items_dataset.csv|order_id|Order identifier|0
+olist_order_items_dataset.csv|order_item_id|Line number inside the order; with order_id forms the natural key|0
+olist_order_items_dataset.csv|product_id|Product identifier|0
+olist_order_items_dataset.csv|seller_id|Seller identifier|0
+olist_order_items_dataset.csv|shipping_limit_date|Last date for the seller to hand the item to the carrier|0
+olist_order_items_dataset.csv|price|Item price in R$|0
+olist_order_items_dataset.csv|freight_value|Freight charged for the item in R$|0
+olist_order_payments_dataset.csv|order_id|Order identifier|0
+olist_order_payments_dataset.csv|payment_sequential|Sequence number when an order is paid in several payments|0
+olist_order_payments_dataset.csv|payment_type|Payment method (credit_card, boleto, voucher, debit_card, not_defined)|0
+olist_order_payments_dataset.csv|payment_installments|Number of instalments|0
+olist_order_payments_dataset.csv|payment_value|Amount of the payment in R$|0
+olist_order_reviews_dataset.csv|review_id|Review identifier|0
+olist_order_reviews_dataset.csv|order_id|Order identifier|0
+olist_order_reviews_dataset.csv|review_score|Customer rating from 1 to 5|0
+olist_order_reviews_dataset.csv|review_comment_title|Comment title (often empty)|87,658
+olist_order_reviews_dataset.csv|review_comment_message|Comment text (often empty)|58,274
+olist_order_reviews_dataset.csv|review_creation_date|Date the review survey was sent|0
+olist_order_reviews_dataset.csv|review_answer_timestamp|Date and time the review was answered|0
+olist_customers_dataset.csv|customer_id|Customer identifier used in orders|0
+olist_customers_dataset.csv|customer_unique_id|Identifier of the same person across orders|0
+olist_customers_dataset.csv|customer_zip_code_prefix|First digits of the customer zip code|0
+olist_customers_dataset.csv|customer_city|Customer city|0
+olist_customers_dataset.csv|customer_state|Customer state (two-letter code)|0
+olist_products_dataset.csv|product_id|Product identifier|0
+olist_products_dataset.csv|product_category_name|Category name in Portuguese|610
+olist_products_dataset.csv|product_name_lenght|Length of the product name (spelling as in the source)|610
+olist_products_dataset.csv|product_description_lenght|Length of the product description (spelling as in the source)|610
+olist_products_dataset.csv|product_photos_qty|Number of product photos|610
+olist_products_dataset.csv|product_weight_g|Weight in grams|2
+olist_products_dataset.csv|product_length_cm / height_cm / width_cm|Package dimensions in cm|2
+olist_sellers_dataset.csv|seller_id|Seller identifier|0
+olist_sellers_dataset.csv|seller_zip_code_prefix|First digits of the seller zip code|0
+olist_sellers_dataset.csv|seller_city|Seller city|0
+olist_sellers_dataset.csv|seller_state|Seller state (two-letter code)|0
+product_category_name_translation.xlsx|product_category_name|Category name in Portuguese|0
+product_category_name_translation.xlsx|product_category_name_english|Category name in English|0
